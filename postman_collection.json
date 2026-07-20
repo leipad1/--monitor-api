@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Monitor API",
+    "description": "数据监控平台 API 接口集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "健康检查",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "登录",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}"
+        }
+      }
+    },
+    {
+      "name": "数据概览（全部）",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/overview",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+      }
+    },
+    {
+      "name": "数据概览（最近3个月）",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/overview?months=3",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+      }
+    },
+    {
+      "name": "查询单月数据",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/months/2024-03",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+      }
+    },
+    {
+      "name": "运行异常检测",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/detect",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"sigma\": 2.0}"
+        }
+      }
+    },
+    {
+      "name": "查询检测报告列表",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/reports",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+      }
+    }
+  ]
+}
