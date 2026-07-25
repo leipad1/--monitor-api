@@ -1,13 +1,27 @@
 """API 路由 —— RESTful 接口"""
+import json
+import time
 import numpy as np
 from datetime import datetime, timezone
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import create_access_token, jwt_required
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from .models import db, MonthlyMetric, AnomalyReport, User
 
 api = Blueprint('api', __name__)
+
+
+def _get_redis():
+    """获取 Redis 连接（如果配置了 REDIS_URL）"""
+    import redis as redis_lib
+    url = current_app.config.get('REDIS_URL', '')
+    if not url:
+        return None
+    try:
+        return redis_lib.from_url(url, socket_connect_timeout=2)
+    except Exception:
+        return None
 
 
 # ============================================================
@@ -39,17 +53,38 @@ def login():
 @api.route('/overview', methods=['GET'])
 @jwt_required()
 def overview():
-    """返回所有月份的数据概览，支持 ?months=N 过滤最近 N 个月"""
+    """返回所有月份的数据概览，支持 ?months=N 过滤最近 N 个月。
+    有 Redis 时自动缓存 30 秒，减轻数据库压力。
+    """
     months = request.args.get('months', type=int)
+
+    # 尝试从 Redis 缓存读取
+    redis = _get_redis()
+    if redis:
+        cache_key = f'overview:{months or "all"}'
+        cached = redis.get(cache_key)
+        if cached:
+            redis.close()
+            return jsonify(json.loads(cached)), 200
+
+    # 缓存未命中，查数据库
     query = MonthlyMetric.query.order_by(MonthlyMetric.month)
     if months:
         query = query.limit(months)
     rows = query.all()
 
-    return jsonify({
+    result = {
         'count': len(rows),
         'months': [r.to_dict() for r in rows],
-    }), 200
+        'from_cache': False,
+    }
+
+    # 写入缓存（30 秒过期）
+    if redis:
+        redis.setex(cache_key, 30, json.dumps(result, ensure_ascii=False))
+        redis.close()
+
+    return jsonify(result), 200
 
 
 # ============================================================
