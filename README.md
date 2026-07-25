@@ -1,32 +1,34 @@
 # Monitor API — 数据监控平台后端
 
-用 Flask 写的数据监控 RESTful API，支持 JWT 认证、SQLite 存储、异常检测和报告查询。
+用 Flask 写的数据监控 RESTful API，支持 JWT 认证、异常检测、报告查询。Docker Compose 一键启动 Flask + MySQL + Redis。
 
 ## 技术栈
 
 - **Web 框架**: Flask 3.x
 - **认证**: Flask-JWT-Extended (JWT Bearer Token)
-- **数据库**: SQLite + Flask-SQLAlchemy ORM
-- **测试**: pytest
-- **Python**: 3.10+
-
-## API 文档
-
-| 方法 | 端点 | 说明 | 认证 |
-|------|------|------|------|
-| GET | `/api/v1/health` | 健康检查 | 否 |
-| POST | `/api/v1/login` | 登录获取 token | 否 |
-| GET | `/api/v1/overview` | 数据概览（支持 `?months=N`）| 是 |
-| GET | `/api/v1/months/<month>` | 单月详情 | 是 |
-| POST | `/api/v1/detect` | 运行异常检测 | 是 |
-| GET | `/api/v1/reports` | 检测报告列表 | 是 |
-| GET | `/api/v1/reports/<id>` | 单份报告详情 | 是 |
+- **数据库**: MySQL 8.0 / SQLite（开发） + Flask-SQLAlchemy ORM
+- **缓存**: Redis 7（概览接口自动缓存 30s）
+- **容器化**: Docker + Docker Compose（3 个服务编排）
+- **测试**: pytest（11 个测试用例）
+- **Python**: 3.12
 
 ## 快速启动
 
+### 方式 1: Docker Compose（推荐，一键启动）
+
 ```bash
-# 1. 安装依赖
+docker-compose up -d
+```
+
+自动启动 Flask + MySQL + Redis 三个服务，`docker-compose down` 关闭。
+
+### 方式 2: 本地开发（SQLite）
+
+```bash
 pip install -r requirements.txt
+python seed.py
+python run.py
+```
 
 # 2. 初始化数据库
 python seed.py
