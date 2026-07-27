@@ -1,6 +1,5 @@
 # 一键启动: docker-compose up -d
 # 关闭: docker-compose down
-
 services:
   flask:
     build: .
@@ -17,7 +16,6 @@ services:
       redis:
         condition: service_started
     restart: unless-stopped
-
   mysql:
     image: mysql:8.0
     environment:
@@ -35,7 +33,6 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
-
   redis:
     image: redis:7-alpine
     ports:
