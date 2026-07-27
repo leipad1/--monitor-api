@@ -1,14 +1,10 @@
 """数据模型"""
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timezone
-
 db = SQLAlchemy()
-
-
 class MonthlyMetric(db.Model):
     """月度指标汇总"""
     __tablename__ = 'monthly_metrics'
-
     id = db.Column(db.Integer, primary_key=True)
     month = db.Column(db.String(7), nullable=False, index=True)       # '2024-03'
     total_sales = db.Column(db.Float, nullable=False)                  # 总消费
@@ -28,12 +24,9 @@ class MonthlyMetric(db.Model):
             'is_anomaly': self.is_anomaly,
             'anomaly_direction': self.anomaly_direction,
         }
-
-
 class AnomalyReport(db.Model):
     """异常检测报告"""
     __tablename__ = 'anomaly_reports'
-
     id = db.Column(db.Integer, primary_key=True)
     month = db.Column(db.String(7), nullable=False)
     total_sales = db.Column(db.Float, nullable=False)
@@ -43,7 +36,6 @@ class AnomalyReport(db.Model):
     contribution = db.Column(db.Float, default=0.0)
     detail = db.Column(db.Text, default='')
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-
     def to_dict(self):
         return {
             'id': self.id,
@@ -55,12 +47,9 @@ class AnomalyReport(db.Model):
             'contribution': self.contribution,
             'detail': self.detail,
         }
-
-
 class User(db.Model):
     """用户（用于 JWT 认证）"""
     __tablename__ = 'users'
-
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password_hash = db.Column(db.String(128), nullable=False)
