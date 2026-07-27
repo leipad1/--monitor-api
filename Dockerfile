@@ -10,5 +10,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 复制应用代码
 COPY . .
 EXPOSE 5000
-# 启动：先 seed 数据库，再启动 Flask
-CMD ["sh", "-c", "python seed.py && python run.py"] # 启动：先 seed 数据库，再启动 Flask
+# 启动：先 seed 数据库，再启动 Flask  
+CMD ["sh", "-c", "python seed.py && python run.py"] 
